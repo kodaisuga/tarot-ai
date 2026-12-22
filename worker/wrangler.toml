@@ -1,0 +1,20 @@
+name = "tarot-ai-api"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Workers AI バインディング（フォールバック用）
+[ai]
+binding = "AI"
+
+[vars]
+# Gemini のモデル名（環境変数で変更可能）
+GEMINI_MODEL = "gemini-2.5-flash"
+# Workers AI のモデル名（環境変数で変更可能）
+WORKERS_AI_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+# CORSで許可するオリジン（カンマ区切り）。GitHub Pages のオリジンを設定してください。
+# 例: "https://<github-username>.github.io"
+# 空のままにすると全オリジン許可（開発用）。本番では必ず設定してください。
+ALLOWED_ORIGINS = ""
+
+# Gemini APIキーはここに書かず、Secretとして登録してください:
+#   npx wrangler secret put GEMINI_API_KEY

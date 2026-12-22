@@ -1,0 +1,138 @@
+:root{
+  --bg1:#f3eafd; --bg2:#fdeef4; --ink:#3d3356; --muted:#7a6f96;
+  --gold:#b8912f; --gold-light:#e8cf8a; --panel:rgba(255,255,255,.82);
+  --accent:#8b6fc7; --accent-dark:#6f52ad; --danger:#b04a5a;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; color:var(--ink);
+  font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+  background:
+    radial-gradient(ellipse at 20% 0%, #e6d9fb 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 10%, #fbdcec 0%, transparent 50%),
+    linear-gradient(160deg,var(--bg1),var(--bg2));
+  min-height:100vh;
+}
+.site-header{text-align:center;padding:28px 16px 8px}
+.moon{font-size:30px;color:var(--gold);line-height:1}
+h1{margin:6px 0 2px;font-size:32px;letter-spacing:.12em;font-weight:600}
+h1 .gold{color:var(--gold)}
+.tagline{margin:0;color:var(--muted);letter-spacing:.2em;font-size:13px}
+.tabs{display:flex;gap:8px;justify-content:center;margin:18px 0 4px}
+.tab{
+  font:inherit;cursor:pointer;padding:8px 26px;border-radius:999px;
+  border:1px solid var(--gold-light);background:rgba(255,255,255,.6);color:var(--ink);
+}
+.tab.active{background:linear-gradient(135deg,#a98bd8,var(--accent));color:#fff;border-color:transparent}
+main{max-width:880px;margin:0 auto;padding:12px 14px 40px}
+.panel{
+  background:var(--panel);border:1px solid rgba(184,145,47,.35);border-radius:18px;
+  padding:20px;margin:14px 0;box-shadow:0 8px 28px rgba(111,82,173,.12);
+  backdrop-filter:blur(4px);
+}
+.field-label{display:block;margin:14px 0 6px;font-size:14px;letter-spacing:.08em;color:var(--accent-dark)}
+.field-label:first-child{margin-top:0}
+select,input[type="search"],textarea{
+  width:100%;font:inherit;font-size:16px;color:var(--ink);
+  padding:10px 12px;border:1px solid #d8c9ee;border-radius:10px;background:#fff;
+}
+select[size]{padding:6px}
+textarea{resize:vertical}
+.hint{color:var(--muted);font-size:13px;line-height:1.7}
+.center{text-align:center}
+.tone-control{display:flex;align-items:center;gap:10px}
+.tone-control input[type="range"]{flex:1;accent-color:var(--accent)}
+.tone-control output{
+  min-width:2em;text-align:center;font-weight:700;color:var(--gold);
+  border:1px solid var(--gold-light);border-radius:8px;padding:2px 0;background:#fff;
+}
+button.primary{
+  display:block;width:100%;margin-top:20px;padding:15px;font:inherit;font-size:18px;
+  letter-spacing:.25em;cursor:pointer;color:#fff;border:none;border-radius:999px;
+  background:linear-gradient(135deg,#a98bd8,var(--accent-dark));
+  box-shadow:0 6px 18px rgba(111,82,173,.35);
+}
+button.primary:active{transform:translateY(1px)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.actions button,button.danger{
+  font:inherit;cursor:pointer;padding:9px 18px;border-radius:999px;
+  border:1px solid var(--gold-light);background:#fff;color:var(--ink);
+}
+button.danger{color:var(--danger);border-color:#e3b3ba;margin-top:14px}
+.hidden{display:none!important}
+h2{letter-spacing:.1em}
+h3{color:var(--accent-dark);letter-spacing:.08em}
+
+/* ---- カード盤面 ---- */
+#board{position:relative;margin:18px auto;width:100%}
+#board.grid{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+.card-slot{width:104px;text-align:center}
+#board.absolute .card-slot{position:absolute;width:96px;transform:translate(-50%,-50%)}
+.card{
+  position:relative;width:100%;aspect-ratio:0.58;perspective:700px;cursor:pointer;
+  background:none;border:none;padding:0;font:inherit;
+}
+.card-inner{
+  position:absolute;inset:0;transform-style:preserve-3d;
+  transition:transform .8s cubic-bezier(.4,.1,.2,1);
+}
+.card.flipped .card-inner{transform:rotateY(180deg)}
+.card-face{
+  position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:10px;overflow:hidden;border:1px solid rgba(184,145,47,.55);
+  box-shadow:0 6px 16px rgba(61,51,86,.22);background:#fff;
+}
+.card-back{
+  background:
+    radial-gradient(circle at 50% 42%, rgba(232,207,138,.9) 0 12%, transparent 13%),
+    repeating-linear-gradient(45deg,#7d63b8 0 10px,#8b6fc7 10px 20px);
+  display:flex;align-items:center;justify-content:center;color:#f6e7bd;font-size:30px;
+}
+.card-front{transform:rotateY(180deg)}
+.card-front img{width:100%;height:100%;object-fit:cover;display:block}
+.card-front.reversed img{transform:rotate(180deg)}
+.card-front .img-fallback{
+  height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:8px;padding:8px;background:linear-gradient(160deg,#fdf6e3,#f3eafd);font-size:14px;
+}
+.card.crossing .card-inner{transform:rotate(90deg)}
+.card.crossing.flipped .card-inner{transform:rotate(90deg) rotateY(180deg)}
+.card-label{margin-top:7px;font-size:12px;line-height:1.5;color:var(--ink)}
+.card-label .pos{color:var(--gold);display:block;font-size:11px;letter-spacing:.06em}
+.card-label .rev{color:var(--danger)}
+
+.reading-text{line-height:2.0;white-space:pre-wrap;word-break:break-word}
+#ai-status{margin-bottom:8px}
+.spinner{display:inline-block;animation:spin 1.2s linear infinite;color:var(--gold)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---- アーカイブ ---- */
+.archive-item{border:1px solid #e2d5f5;border-radius:14px;padding:14px 16px;margin:12px 0;background:#fff}
+.archive-item h4{margin:0 0 4px;font-size:16px}
+.archive-meta{color:var(--muted);font-size:12px;line-height:1.7}
+.archive-cards{font-size:13px;line-height:1.8;margin:8px 0}
+.archive-item .actions{margin-top:8px}
+
+/* ---- モーダル ---- */
+.modal{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center}
+.modal-backdrop{position:absolute;inset:0;background:rgba(45,35,70,.55)}
+.modal-body{
+  position:relative;background:#fffdf7;border:1px solid var(--gold-light);border-radius:18px;
+  padding:22px;width:min(92vw,380px);max-height:90vh;overflow:auto;text-align:center;
+}
+.modal-body img{width:min(62vw,230px);border-radius:10px;border:1px solid rgba(184,145,47,.5)}
+.modal-body img.reversed{transform:rotate(180deg)}
+.modal-close{
+  position:absolute;top:8px;right:12px;border:none;background:none;font-size:26px;
+  cursor:pointer;color:var(--muted);line-height:1;
+}
+footer{text-align:center;color:var(--muted);font-size:12px;line-height:1.9;padding:0 16px 36px}
+footer a{color:var(--accent-dark)}
+
+@media (max-width:560px){
+  h1{font-size:26px}
+  .card-slot{width:88px}
+  #board.absolute .card-slot{width:74px}
+  .panel{padding:16px}
+}

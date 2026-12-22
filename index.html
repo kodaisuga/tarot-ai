@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>タロット占いAI</title>
+<meta name="description" content="全21カテゴリ・183スプレッドのタロット占い。AIリーディング付き。">
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="moon" aria-hidden="true">☾</div>
+  <h1>タロット占い<span class="gold">AI</span></h1>
+  <p class="tagline">全21カテゴリ・183スプレッド</p>
+  <nav class="tabs">
+    <button id="tab-reading" class="tab active" type="button">占う</button>
+    <button id="tab-archive" class="tab" type="button">アーカイブ</button>
+  </nav>
+</header>
+
+<main>
+  <!-- 占い画面 -->
+  <section id="view-reading">
+    <div class="panel">
+      <label class="field-label" for="category-select">カテゴリ</label>
+      <select id="category-select"></select>
+
+      <label class="field-label" for="spread-search">スプレッド検索</label>
+      <input id="spread-search" type="search" placeholder="例：ケルト十字、恋愛、面接">
+
+      <label class="field-label" for="spread-select">スプレッド</label>
+      <select id="spread-select" size="6"></select>
+      <p id="spread-info" class="hint"></p>
+
+      <label class="field-label" for="question-input">質問（任意・300文字まで）</label>
+      <textarea id="question-input" rows="2" maxlength="300" placeholder="例：今の仕事を続けるべきか、転職すべきか"></textarea>
+
+      <div class="tone-row">
+        <label class="field-label" for="tone-slider">AI解説テイスト</label>
+        <div class="tone-control">
+          <span>ふんわり</span>
+          <input id="tone-slider" type="range" min="1" max="10" step="1" value="5">
+          <span>ズバリ</span>
+          <output id="tone-output">5</output>
+        </div>
+      </div>
+
+      <button id="draw-button" class="primary" type="button">カードを引く</button>
+    </div>
+
+    <div id="result" class="hidden">
+      <h2 id="result-title"></h2>
+      <p id="result-question" class="hint"></p>
+      <div id="board" aria-live="polite"></div>
+      <p class="hint center">カードをタップすると拡大と意味が見られます</p>
+
+      <div class="panel">
+        <h3>✦ AIリーディング</h3>
+        <div id="ai-status" class="hint"></div>
+        <div id="ai-reading" class="reading-text"></div>
+        <div class="actions">
+          <button id="reread-button" type="button">このテイストで再解説</button>
+          <button id="copy-button" type="button">結果をコピー</button>
+        </div>
+        <p class="hint">テイストを変えて「再解説」を押すと、同じカードで読み直します。再解説もアーカイブに残ります。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- アーカイブ画面 -->
+  <section id="view-archive" class="hidden">
+    <div class="panel">
+      <h2>アーカイブ</h2>
+      <p class="hint">このブラウザに保存された、あなたの占い結果だけが表示されます（初回は空です）。</p>
+      <div id="archive-list"></div>
+      <button id="archive-clear" class="danger hidden" type="button">アーカイブをすべて削除</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>カード画像：ライダー・ウェイト版（1909年、Pamela Colman Smith画、パブリックドメイン）／
+  <a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck" target="_blank" rel="noopener">Wikimedia Commons</a></p>
+  <p>占いは娯楽・内省のためのものです。重要な決断はご自身の判断でどうぞ。</p>
+</footer>
+
+<!-- カード拡大モーダル -->
+<div id="card-modal" class="modal hidden" role="dialog" aria-modal="true">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-body">
+    <button class="modal-close" data-close type="button" aria-label="閉じる">×</button>
+    <p id="modal-position" class="hint center"></p>
+    <img id="modal-image" alt="">
+    <h3 id="modal-name"></h3>
+    <p id="modal-meaning" class="reading-text"></p>
+  </div>
+</div>
+
+<script src="./config.js"></script>
+<script src="./data/cards.js"></script>
+<script src="./data/spreads.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
