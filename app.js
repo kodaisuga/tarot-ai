@@ -8,14 +8,16 @@
   CARDS.forEach(function (c) { cardById[c.id] = c; });
 
   var els = {};
-  ["category-select","spread-search","spread-select","spread-info","question-input",
-   "tone-slider","tone-output","draw-button","result","result-title","result-question",
+  ["category-chips","spread-search","spread-list","spread-count","spread-info","question-input",
+   "question-count","tone-slider","tone-output","tone-word","draw-button","result","result-title","result-question",
    "board","ai-status","ai-reading","reread-button","copy-button",
    "tab-reading","tab-archive","view-reading","view-archive","archive-list","archive-clear",
    "card-modal","modal-position","modal-image","modal-name","modal-meaning"]
    .forEach(function (id) { els[id] = document.getElementById(id); });
 
   var current = null; // {spread, question, drawn:[{card,reversed,position}], reading, provider}
+  var selectedCategory = ""; // "" = すべてのカテゴリ
+  var selectedSpreadId = null; // 常に候補の先頭（または選択中）を保持する
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) {
@@ -30,42 +32,94 @@
     return seen;
   }
   function initCategories() {
-    var html = '<option value="">すべてのカテゴリ（' + SPREADS.length + '）</option>';
+    var box = els["category-chips"];
+    box.innerHTML = "";
+    var all = [{ name: "", label: "すべて", n: SPREADS.length }];
     categories().forEach(function (c) {
-      var n = SPREADS.filter(function (s) { return s.category === c; }).length;
-      html += '<option value="' + esc(c) + '">' + esc(c) + "（" + n + "）</option>";
+      all.push({
+        name: c, label: c,
+        n: SPREADS.filter(function (s) { return s.category === c; }).length
+      });
     });
-    els["category-select"].innerHTML = html;
+    all.forEach(function (c) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "chip" + (selectedCategory === c.name ? " active" : "");
+      btn.setAttribute("aria-pressed", selectedCategory === c.name ? "true" : "false");
+      btn.innerHTML = esc(c.label) + '<span class="chip-n">' + c.n + "</span>";
+      btn.addEventListener("click", function () {
+        if (selectedCategory === c.name) return;
+        selectedCategory = c.name;
+        initCategories();
+        renderSpreadOptions();
+      });
+      box.appendChild(btn);
+    });
   }
   function filteredSpreads() {
-    var cat = els["category-select"].value;
     var q = els["spread-search"].value.trim();
     return SPREADS.filter(function (s) {
-      if (cat && s.category !== cat) return false;
+      if (selectedCategory && s.category !== selectedCategory) return false;
       if (q && (s.name + s.category).indexOf(q) === -1) return false;
       return true;
     });
   }
   function renderSpreadOptions(keepId) {
     var list = filteredSpreads();
-    els["spread-select"].innerHTML = list.map(function (s) {
-      return '<option value="' + s.id + '">' + esc(s.category) + "｜" + esc(s.name) +
-        "（" + s.positions.length + "枚）</option>";
-    }).join("");
-    if (keepId && list.some(function (s) { return s.id === keepId; })) {
-      els["spread-select"].value = keepId;
+    // 候補がある限り必ず1件選択された状態にする（初期表示・カテゴリ変更・検索時とも）
+    var want = keepId || selectedSpreadId;
+    if (!list.some(function (s) { return s.id === want; })) {
+      want = list.length ? list[0].id : null;
     }
+    selectedSpreadId = want;
+    els["spread-count"].textContent = list.length + " 件";
+    var box = els["spread-list"];
+    box.innerHTML = "";
+    if (!list.length) {
+      box.innerHTML = '<div class="spread-empty">☾<br>該当するスプレッドがありません。<br>カテゴリや検索のことばを変えてみてください。</div>';
+    }
+    list.forEach(function (s) {
+      var selected = s.id === selectedSpreadId;
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "spread-item" + (selected ? " selected" : "");
+      btn.setAttribute("role", "option");
+      btn.setAttribute("aria-selected", selected ? "true" : "false");
+      var preview = s.positions.slice(0, 3).join("・") +
+        (s.positions.length > 3 ? " …" : "");
+      btn.innerHTML =
+        '<span class="spread-orn" aria-hidden="true">' + (selected ? "☾" : "✦") + "</span>" +
+        '<span class="spread-main">' +
+          '<span class="spread-name">' + esc(s.name) + "</span>" +
+          '<span class="spread-meta">' + esc(s.category) + "｜" + s.positions.length + "枚｜" +
+            esc(preview) + "</span>" +
+        "</span>" +
+        '<span class="spread-check" aria-hidden="true">✦</span>';
+      btn.addEventListener("click", function () {
+        if (selectedSpreadId === s.id) return;
+        selectedSpreadId = s.id;
+        renderSpreadOptions(s.id);
+      });
+      box.appendChild(btn);
+    });
     updateSpreadInfo();
   }
   function selectedSpread() {
-    var id = els["spread-select"].value;
-    return SPREADS.filter(function (s) { return s.id === id; })[0] || null;
+    return SPREADS.filter(function (s) { return s.id === selectedSpreadId; })[0] || null;
   }
   function updateSpreadInfo() {
     var s = selectedSpread();
-    els["spread-info"].textContent = s
-      ? "配置：" + s.positions.map(function (p, i) { return (i + 1) + "." + p; }).join("　")
-      : "該当するスプレッドがありません。検索条件を変えてください。";
+    if (!s) {
+      els["spread-info"].innerHTML =
+        '<span class="info-none">スプレッドを選ぶと、ここに配置が表示されます。</span>';
+      return;
+    }
+    els["spread-info"].innerHTML =
+      '<div class="info-head"><span class="info-name">☾ ' + esc(s.name) + "</span>" +
+      '<span class="info-cat">' + esc(s.category) + "｜" + s.positions.length + "枚</span></div>" +
+      '<div class="pos-chips">' + s.positions.map(function (p, i) {
+        return '<span class="pos-chip"><b>' + (i + 1) + "</b>" + esc(p) + "</span>";
+      }).join("") + "</div>";
   }
 
   /* ---------- 配置座標（%） ---------- */
@@ -121,7 +175,8 @@
       slot.innerHTML =
         '<button type="button" class="card' + (crossing ? " crossing" : "") + '" aria-label="' + esc(d.position) + '">' +
           '<span class="card-inner">' +
-            '<span class="card-face card-back">☾</span>' +
+            '<span class="card-face card-back"><span class="back-moon">☾</span>' +
+              '<span class="back-stars">✦✦✦</span></span>' +
             '<span class="card-face card-front' + (d.reversed ? " reversed" : "") + '">' +
               '<img src="' + esc(d.card.image) + '" alt="' + esc(d.card.nameJa) + '" loading="lazy">' +
             "</span>" +
@@ -318,7 +373,8 @@
     var box = els["archive-list"];
     els["archive-clear"].classList.toggle("hidden", list.length === 0);
     if (!list.length) {
-      box.innerHTML = '<p class="hint">まだアーカイブはありません。占うと、ここに結果が残ります。</p>';
+      box.innerHTML = '<div class="archive-empty"><span class="empty-moon">☾</span>' +
+        "まだアーカイブはありません。<br>占うと、ここに結果がそっと残ります。</div>";
       return;
     }
     box.innerHTML = "";
@@ -360,7 +416,7 @@
       tone: entry.tone
     };
     els["tone-slider"].value = entry.tone;
-    els["tone-output"].textContent = entry.tone;
+    updateToneDisplay();
     showResult(false);
     els["ai-reading"].textContent = entry.reading;
     els["ai-status"].textContent = "アーカイブから表示しています（テイスト " + entry.tone + "）。";
@@ -383,14 +439,18 @@
     els["tab-archive"].classList.toggle("active", !reading);
     if (!reading) renderArchive();
   }
+  function updateToneDisplay() {
+    var t = parseInt(els["tone-slider"].value, 10);
+    els["tone-output"].textContent = t;
+    els["tone-word"].textContent = toneLabel(t);
+  }
   els["tab-reading"].addEventListener("click", function () { switchTab("reading"); });
   els["tab-archive"].addEventListener("click", function () { switchTab("archive"); });
-  els["category-select"].addEventListener("change", function () { renderSpreadOptions(); });
   els["spread-search"].addEventListener("input", function () { renderSpreadOptions(); });
-  els["spread-select"].addEventListener("change", updateSpreadInfo);
-  els["tone-slider"].addEventListener("input", function () {
-    els["tone-output"].textContent = els["tone-slider"].value;
+  els["question-input"].addEventListener("input", function () {
+    els["question-count"].textContent = els["question-input"].value.length + " / 300";
   });
+  els["tone-slider"].addEventListener("input", updateToneDisplay);
   els["draw-button"].addEventListener("click", function () {
     var spread = selectedSpread();
     if (!spread) return;
@@ -426,5 +486,6 @@
   });
 
   initCategories();
-  renderSpreadOptions();
+  renderSpreadOptions(); // 初期状態で先頭スプレッドが選択され、配置が表示される
+  updateToneDisplay();
 })();

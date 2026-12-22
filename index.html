@@ -8,55 +8,103 @@
 <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+<div class="sky" aria-hidden="true"></div>
+
 <header class="site-header">
-  <div class="moon" aria-hidden="true">☾</div>
+  <div class="crest" aria-hidden="true">
+    <span class="crest-star s1">✦</span>
+    <span class="crest-moon">☾</span>
+    <span class="crest-star s2">✦</span>
+  </div>
+  <p class="eyebrow">TAROT&nbsp;READING</p>
   <h1>タロット占い<span class="gold">AI</span></h1>
+  <div class="divider" aria-hidden="true"><span class="diamond"></span></div>
   <p class="tagline">全21カテゴリ・183スプレッド</p>
-  <nav class="tabs">
-    <button id="tab-reading" class="tab active" type="button">占う</button>
-    <button id="tab-archive" class="tab" type="button">アーカイブ</button>
+  <p class="lead">心に浮かんだ問いを、カードにそっと預けてみてください。</p>
+  <nav class="tabs" aria-label="画面切り替え">
+    <button id="tab-reading" class="tab active" type="button">✦&ensp;占う</button>
+    <button id="tab-archive" class="tab" type="button">☾&ensp;アーカイブ</button>
   </nav>
 </header>
 
 <main>
   <!-- 占い画面 -->
   <section id="view-reading">
-    <div class="panel">
-      <label class="field-label" for="category-select">カテゴリ</label>
-      <select id="category-select"></select>
+    <div class="panel sheet">
+      <div class="step">
+        <div class="step-head">
+          <span class="step-no">01</span>
+          <h2 class="step-title">カテゴリを選ぶ</h2>
+        </div>
+        <div id="category-chips" class="chips" role="group" aria-label="カテゴリ"></div>
+      </div>
 
-      <label class="field-label" for="spread-search">スプレッド検索</label>
-      <input id="spread-search" type="search" placeholder="例：ケルト十字、恋愛、面接">
+      <div class="step">
+        <div class="step-head">
+          <span class="step-no">02</span>
+          <h2 class="step-title">スプレッドを選ぶ</h2>
+          <span id="spread-count" class="spread-count"></span>
+        </div>
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="spread-search" type="search" placeholder="スプレッド名で探す（例：ケルト十字、恋愛、面接）" aria-label="スプレッド検索">
+        </div>
+        <div id="spread-list" class="spread-list" role="listbox" aria-label="スプレッド一覧"></div>
+        <div id="spread-info" class="spread-info" aria-live="polite"></div>
+      </div>
 
-      <label class="field-label" for="spread-select">スプレッド</label>
-      <select id="spread-select" size="6"></select>
-      <p id="spread-info" class="hint"></p>
+      <div class="step">
+        <div class="step-head">
+          <span class="step-no">03</span>
+          <h2 class="step-title">質問を書く<span class="optional">任意</span></h2>
+          <span id="question-count" class="question-count">0 / 300</span>
+        </div>
+        <textarea id="question-input" rows="2" maxlength="300" placeholder="例：今の仕事を続けるべきか、転職すべきか"></textarea>
+      </div>
 
-      <label class="field-label" for="question-input">質問（任意・300文字まで）</label>
-      <textarea id="question-input" rows="2" maxlength="300" placeholder="例：今の仕事を続けるべきか、転職すべきか"></textarea>
-
-      <div class="tone-row">
-        <label class="field-label" for="tone-slider">AI解説テイスト</label>
+      <div class="step">
+        <div class="step-head">
+          <span class="step-no">04</span>
+          <h2 class="step-title">AI解説のテイスト</h2>
+        </div>
         <div class="tone-control">
-          <span>ふんわり</span>
-          <input id="tone-slider" type="range" min="1" max="10" step="1" value="5">
-          <span>ズバリ</span>
-          <output id="tone-output">5</output>
+          <div class="tone-end">
+            <span class="tone-name">ふんわり</span>
+            <span class="tone-sub">やさしく寄り添う</span>
+          </div>
+          <input id="tone-slider" type="range" min="1" max="10" step="1" value="5" aria-label="AI解説テイスト（1がふんわり、10がズバリ）">
+          <div class="tone-end right">
+            <span class="tone-name">ズバリ</span>
+            <span class="tone-sub">はっきり言い切る</span>
+          </div>
+          <div class="tone-badge">
+            <output id="tone-output">5</output>
+            <span id="tone-word">バランス</span>
+          </div>
         </div>
       </div>
 
-      <button id="draw-button" class="primary" type="button">カードを引く</button>
+      <button id="draw-button" class="primary" type="button">
+        <span class="btn-star" aria-hidden="true">✦</span>カードを引く<span class="btn-star" aria-hidden="true">✦</span>
+      </button>
+      <p class="draw-note">深呼吸をして、問いを思い浮かべながらどうぞ</p>
     </div>
 
     <div id="result" class="hidden">
-      <h2 id="result-title"></h2>
-      <p id="result-question" class="hint"></p>
-      <div id="board" aria-live="polite"></div>
-      <p class="hint center">カードをタップすると拡大と意味が見られます</p>
+      <div class="result-head">
+        <div class="divider" aria-hidden="true"><span class="diamond"></span></div>
+        <p class="result-eyebrow">YOUR&nbsp;READING</p>
+        <h2 id="result-title"></h2>
+        <p id="result-question" class="result-question"></p>
+      </div>
+      <div class="panel sheet board-sheet">
+        <div id="board" aria-live="polite"></div>
+        <p class="hint center">カードをタップすると拡大と意味が見られます</p>
+      </div>
 
-      <div class="panel">
-        <h3>✦ AIリーディング</h3>
-        <div id="ai-status" class="hint"></div>
+      <div class="panel sheet reading-sheet">
+        <h3 class="reading-title"><span aria-hidden="true">✦</span> AIリーディング <span aria-hidden="true">✦</span></h3>
+        <div id="ai-status" class="hint center"></div>
         <div id="ai-reading" class="reading-text"></div>
         <div class="actions">
           <button id="reread-button" type="button">このテイストで再解説</button>
@@ -69,9 +117,13 @@
 
   <!-- アーカイブ画面 -->
   <section id="view-archive" class="hidden">
-    <div class="panel">
-      <h2>アーカイブ</h2>
-      <p class="hint">このブラウザに保存された、あなたの占い結果だけが表示されます（初回は空です）。</p>
+    <div class="panel sheet">
+      <div class="archive-head">
+        <span class="archive-moon" aria-hidden="true">☾</span>
+        <h2>アーカイブ</h2>
+        <div class="divider small" aria-hidden="true"><span class="diamond"></span></div>
+        <p class="hint center">このブラウザに保存された、あなたの占い結果だけが表示されます（初回は空です）。</p>
+      </div>
       <div id="archive-list"></div>
       <button id="archive-clear" class="danger hidden" type="button">アーカイブをすべて削除</button>
     </div>
@@ -79,6 +131,7 @@
 </main>
 
 <footer>
+  <div class="divider small" aria-hidden="true"><span class="diamond"></span></div>
   <p>カード画像：ライダー・ウェイト版（1909年、Pamela Colman Smith画、パブリックドメイン）／
   <a href="https://commons.wikimedia.org/wiki/Category:Rider-Waite_tarot_deck" target="_blank" rel="noopener">Wikimedia Commons</a></p>
   <p>占いは娯楽・内省のためのものです。重要な決断はご自身の判断でどうぞ。</p>
@@ -89,9 +142,10 @@
   <div class="modal-backdrop" data-close></div>
   <div class="modal-body">
     <button class="modal-close" data-close type="button" aria-label="閉じる">×</button>
-    <p id="modal-position" class="hint center"></p>
-    <img id="modal-image" alt="">
+    <p id="modal-position" class="modal-position"></p>
+    <div class="modal-img-wrap"><img id="modal-image" alt=""></div>
     <h3 id="modal-name"></h3>
+    <div class="divider small" aria-hidden="true"><span class="diamond"></span></div>
     <p id="modal-meaning" class="reading-text"></p>
   </div>
 </div>
