@@ -456,9 +456,14 @@ footer p{margin:4px 0}
   main{padding:12px 12px 40px}
   .panel.sheet{padding:22px 16px;border-radius:21px}
   .spread-list{max-height:330px}
-  .tone-control{gap:10px}
+  .tone-control{gap:10px;flex-wrap:wrap}
   .tone-sub{display:none}
-  .tone-badge{min-width:56px}
+  .tone-name{white-space:nowrap}
+  .tone-badge{min-width:72px;order:4;flex-basis:100%;max-width:120px;margin:2px auto 0}
+  .tone-badge output{display:inline-block;margin-right:6px}
+  .lead{padding:0 8px}
+  .tabs{max-width:calc(100vw - 24px)}
+  .tab{padding:10px 20px}
   .card-slot{width:90px}
   #board.absolute .card-slot{width:76px}
   .card-label{font-size:11.5px}
