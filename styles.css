@@ -21,11 +21,8 @@ html{-webkit-text-size-adjust:100%;background:#f6ecf9;color-scheme:light}
 body{
   margin:0;color:var(--ink);min-height:100vh;overflow-x:hidden;
   font-family:"Hiragino Mincho ProN","Hiragino Mincho Pro","Yu Mincho","YuMincho","Noto Serif JP","MS PMincho",serif;
-  background:
-    radial-gradient(ellipse 90% 55% at 12% -5%,rgba(196,171,240,.75) 0%,transparent 60%),
-    radial-gradient(ellipse 80% 50% at 88% 2%,rgba(250,205,226,.85) 0%,transparent 58%),
-    radial-gradient(ellipse 70% 45% at 50% 108%,rgba(252,232,196,.8) 0%,transparent 60%),
-    linear-gradient(165deg,#efe6fd 0%,#fbeef5 48%,#fdf6e9 100%);
+  background-color:#f3eafd;
+  background-image:linear-gradient(165deg,#efe6fd 0%,#fbeef5 48%,#fdf6e9 100%);
 }
 /* 星屑レイヤー（CSSのみ） */
 .sky{
